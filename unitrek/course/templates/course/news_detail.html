@@ -1,0 +1,32 @@
+{% extends "course/base.html" %}
+{% load static %}
+
+{% block title %}{{ news_item.title }}{% endblock %}
+
+{% block content %}
+<div class="card my-4">
+    <div class="card-body">
+        <h1 class="card-title">{{ news_item.title }}</h1>
+        {% if news_item.image %}
+        <div class="text-center mb-4">
+            <img src="{{ news_item.image.url }}" class="img-fluid rounded" style="max-height: 400px;" alt="{{ news_item.title }}">
+        </div>
+        {% endif %}
+        <div class="lead">
+            {{ news_item.content|linebreaksbr }}
+        </div>
+        <hr>
+        <p class="text-muted"><small>Опубликовано: {{ news_item.posted|date:"d.m.Y" }}</small></p>
+        <a href="{% url 'news' %}" class="btn btn-secondary">К списку новостей</a>
+        {% if can_edit_news %}
+            <a href="{% url 'edit_news' news_item.id %}" class="btn btn-primary">Редактировать новость</a>
+        {% endif %}
+        {% if can_delete_news %}
+            <form action="{% url 'delete_news' news_item.id %}" method="post" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Вы уверены, что хотите удалить эту новость?')">Удалить новость</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

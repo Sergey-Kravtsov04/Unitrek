@@ -1,0 +1,46 @@
+{% extends "course/base.html" %}
+{% load static %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 class="text-center mb-4">Вход в аккаунт</h2>
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+                Пожалуйста, введите корректное имя пользователя и пароль.
+            </div>
+        {% endif %}
+
+        <div class="mb-3">
+            <label for="id_username" class="form-label">Имя пользователя</label>
+            {{ form.username }}
+        </div>
+        <div class="mb-3">
+            <label for="id_password" class="form-label">Пароль</label>
+            {{ form.password }}
+        </div>
+
+        <input type="hidden" name="next" value="{{ next|default:'/' }}" />
+
+        <div class="d-grid">
+            <button type="submit" class="btn btn-primary">Войти</button>
+        </div>
+        <div class="text-center mt-3">
+            <a href="{% url 'registration' %}">У вас еще нет аккаунта? Зарегистрироваться</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById("id_username").classList.add("form-control");
+        document.getElementById("id_password").classList.add("form-control");
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'course/base.html' %}
+{% load course_tags %}
+
+{% block title %}{{ module.title }} - Тест{% endblock %}
+
+{% block styles %}
+<style>
+    .correct-answer {
+        background-color: #d4edda; /* green */
+    }
+    .incorrect-answer {
+        background-color: #f8d7da; /* red */
+    }
+    .selected-answer {
+        border: 2px solid #007bff; /* blue */
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Тест для модуля: {{ module.title }}</h2>
+    <hr>
+    {% if messages %}
+        {% for message in messages %}
+            {% if "Пожалуйста, ответьте на все вопросы." in message.tags %}
+                <script>
+                    alert("{{ message }}");
+                </script>
+            {% else %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    {% if questions %}
+        <form method="post">
+            {% csrf_token %}
+            {% for question in questions %}
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="card-title">{{ forloop.counter }}. {{ question.text }}</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for answer in question.answers.all %}
+                            <div class="form-check 
+                                {% if results %}
+                                    {% if results|get_item:question.id %}
+                                        {% if results|get_item:question.id|get_item:'selected' == answer.id %}
+                                            selected-answer
+                                            {% if results|get_item:question.id|get_item:'is_correct' %}
+                                                correct-answer
+                                            {% else %}
+                                                incorrect-answer
+                                            {% endif %}
+                                        {% elif answer.is_correct %}
+                                            correct-answer
+                                        {% endif %}
+                                    {% endif %}
+                                {% endif %}
+                            ">
+                                <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="answer_{{ answer.id }}" value="{{ answer.id }}" required {% if results and results|get_item:question.id and results|get_item:question.id|get_item:'selected' == answer.id %}checked disabled{% elif results %}disabled{% endif %}>
+                                <label class="form-check-label" for="answer_{{ answer.id }}">
+                                    {{ answer.text }}
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+            {% if not results %}
+                <button type="submit" class="btn btn-primary">Завершить тест</button>
+            {% endif %}
+        </form>
+    {% else %}
+        <p>Для этого модуля пока нет вопросов.</p>
+    {% endif %}
+    <a href="{% url 'module_detail' module.id %}" class="btn btn-secondary mt-3">Назад к модулю</a>
+</div>
+{% endblock %}

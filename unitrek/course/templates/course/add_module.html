@@ -1,0 +1,197 @@
+{% extends 'course/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Добавление модуля для курса "{{ course.title }}"</h2>
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h3 class="card-title">Детали модуля</h3>
+                {% for field in module_form %}
+                    <div class="mb-3">
+                        {{ field.label_tag }}
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                {% for field in material_form %}
+                    <div class="mb-3">
+                        {{ field.label_tag }}
+                        {{ field }}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">Вопросы</h3>
+                {{ question_formset.management_form }}
+                <div id="question-forms">
+                    {% for form in question_formset.forms %}
+                        <div class="question-form card mb-3">
+                            <div class="card-body">
+                                {{ form.id }}
+                                <div class="mb-3">
+                                    {{ form.text.label_tag }}
+                                    {{ form.text }}
+                                </div>
+                                <div style="display: none;">{{ form.DELETE }}</div>
+                                <button type="button" class="btn btn-sm btn-danger remove-question">Удалить вопрос</button>
+                                <div class="answer-forms-container ms-4 mt-3">
+                                    <h5>Ответы</h5>
+                                    <div class="answer-forms-management-form">
+                                        {{ form.nested.management_form }}
+                                    </div>
+                                    <div class="answer-forms">
+                                        {% for answer_form in form.nested.forms %}
+                                            {% include 'course/includes/answer_form.html' with form=answer_form %}
+                                        {% endfor %}
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-primary add-answer">Добавить ответ</button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="button" id="add-question" class="btn btn-primary">Добавить вопрос</button>
+            </div>
+        </div>
+
+        <div class="d-grid mt-3">
+            <button type="submit" class="btn btn-success">Сохранить</button>
+        </div>
+    </form>
+</div>
+
+<div id="question-form-template" style="display: none;">
+    <div class="question-form card mb-3">
+        <div class="card-body">
+            {{ question_formset.empty_form.id }}
+            <div class="mb-3">
+                {{ question_formset.empty_form.text.label_tag }}
+                {{ question_formset.empty_form.text }}
+            </div>
+            <div style="display: none;">{{ question_formset.empty_form.DELETE }}</div>
+            <button type="button" class="btn btn-sm btn-danger remove-question">Удалить вопрос</button>
+            <div class="answer-forms-container ms-4 mt-3">
+                <h5>Ответы</h5>
+                <div class="answer-forms-management-form">
+                    {{ question_formset.empty_form.nested.management_form }}
+                </div>
+                <div class="answer-forms">
+                    {% for answer_form in question_formset.empty_form.nested.forms %}
+                        {% include 'course/includes/answer_form.html' with form=answer_form %}
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-sm btn-primary add-answer">Добавить ответ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const emptyAnswerFormHtml = `{% include 'course/includes/answer_form.html' with form=question_formset.empty_form.nested.empty_form %}`;
+
+document.addEventListener("DOMContentLoaded", function() {
+    const questionFormsContainer = document.getElementById("question-forms");
+    const addQuestionBtn = document.getElementById("add-question");
+    const questionFormTemplate = document.getElementById("question-form-template").innerHTML;
+
+    function applyFormControls(container) {
+        container.querySelectorAll('input:not([type="checkbox"]), textarea, select').forEach(function(el) {
+            el.classList.add('form-control');
+        });
+        container.querySelectorAll('input[type="checkbox"]').forEach(function(el) {
+            el.classList.add('form-check-input');
+        });
+    }
+
+    applyFormControls(document);
+
+    addQuestionBtn.addEventListener("click", function() {
+        const totalQuestionsInput = document.querySelector("#id_questions-TOTAL_FORMS");
+        const formIndex = parseInt(totalQuestionsInput.value);
+        
+        let newQuestionHtml = questionFormTemplate.replace(/__prefix__/g, formIndex);
+        
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = newQuestionHtml;
+
+        applyFormControls(tempDiv);
+        
+        questionFormsContainer.appendChild(tempDiv.firstElementChild);
+
+        totalQuestionsInput.value = formIndex + 1;
+    });
+
+    questionFormsContainer.addEventListener("click", function(e) {
+        if (e.target.classList.contains("add-answer")) {
+            const questionForm = e.target.closest(".question-form");
+            const answerFormsDiv = questionForm.querySelector(".answer-forms");
+
+            const questionTextarea = questionForm.querySelector("textarea[name$='-text']");
+            if (!questionTextarea) {
+                console.error("Could not find question textarea to determine prefix.");
+                return;
+            }
+            const questionPrefixMatch = questionTextarea.name.match(/(questions-\d+)/);
+            if (!questionPrefixMatch) {
+                console.error("Could not determine question prefix from textarea name:", questionTextarea.name);
+                return;
+            }
+            const questionPrefix = questionPrefixMatch[1]; // e.g., 'questions-0'
+            
+            const totalAnswerFormsInput = questionForm.querySelector(`input[name='answers-${questionPrefix}-TOTAL_FORMS']`);
+            if (!totalAnswerFormsInput) {
+                console.error("TOTAL_FORMS input for answers not found for question", questionPrefix);
+                return;
+            }
+            const answerFormIndex = parseInt(totalAnswerFormsInput.value);
+
+            // emptyAnswerFormHtml has names like '...-__prefix__-__prefix__-...'
+            // We need to replace the first __prefix__ with the question index,
+            // and the second __prefix__ with the new answer index.
+            let newAnswerHtml = emptyAnswerFormHtml.replace(/__prefix__/, questionPrefix.split('-')[1]);
+            newAnswerHtml = newAnswerHtml.replace(/__prefix__/g, answerFormIndex);
+
+            const newAnswerElement = document.createElement('div');
+            newAnswerElement.innerHTML = newAnswerHtml;
+
+            applyFormControls(newAnswerElement);
+            
+            answerFormsDiv.appendChild(newAnswerElement.firstElementChild);
+            
+            totalAnswerFormsInput.value = answerFormIndex + 1;
+
+        } else if (e.target.classList.contains("remove-question")) {
+            const questionForm = e.target.closest(".question-form");
+            const deleteCheckbox = questionForm.querySelector("input[id$='-DELETE']");
+            if (deleteCheckbox) {
+                deleteCheckbox.checked = true;
+                questionForm.style.display = 'none';
+            } else {
+                questionForm.remove();
+            }
+        } else if (e.target.classList.contains("remove-answer")) {
+            const answerForm = e.target.closest(".answer-form");
+            const deleteCheckbox = answerForm.querySelector("input[id$='-DELETE']");
+            if (deleteCheckbox) {
+                deleteCheckbox.checked = true;
+                answerForm.style.display = 'none';
+            } else {
+                answerForm.remove();
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

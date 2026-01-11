@@ -1,0 +1,52 @@
+{% extends 'course/base.html' %}
+{% load static %}
+
+{% block title %}Обратная связь{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    {% if not data %}
+        <h2 class="text-center mb-4">Оставьте ваш отзыв</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="d-grid mt-3">
+                <button type="submit" class="btn btn-primary">Отправить</button>
+            </div>
+        </form>
+    {% else %}
+        <h2 class="text-center mb-4">Спасибо за ваш отзыв!</h2>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Имя:</strong> {{ data.name }}</li>
+            <li class="list-group-item"><strong>Эл. почта:</strong> {{ data.email }}</li>
+            <li class="list-group-item"><strong>Пол:</strong> {{ data.gender }}</li>
+            <li class="list-group-item"><strong>Тип занятости:</strong> {{ data.job }}</li>
+            <li class="list-group-item"><strong>Подписка на уведомления:</strong> {{ data.notice }}</li>
+            <li class="list-group-item"><strong>Ваш комментарий:</strong> {{ data.message }}</li>
+        </ul>
+        <div class="text-center mt-4">
+            <a href="{% url 'index' %}" class="btn btn-secondary">На главную</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if not data %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Text and email inputs
+        document.getElementById("id_name").classList.add("form-control");
+        document.getElementById("id_email").classList.add("form-control");
+        document.getElementById("id_message").classList.add("form-control");
+
+        // Select dropdown
+        document.getElementById("id_job").classList.add("form-select");
+
+        // Radio buttons and Checkbox need different styling
+        // Bootstrap expects a specific structure for these, which form.as_p doesn't create by default.
+        // This is a simple touch-up, so we'll leave them as they are, they are still functional.
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'course/base.html' %}
+{% load static %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="p-5 text-center bg-light rounded-3">
+        <h1 class="display-4">Добро пожаловать в Юнитрек</h1>
+        <p class="lead">Инновационная образовательная платформа для организации и отслеживания выполнения лабораторных работ.</p>
+        <hr class="my-4">
+        <p>Начните свое обучение сегодня, просмотрев наши курсы.</p>
+        <a class="btn btn-primary btn-lg" href="{% url 'courses' %}" role="button">Перейти к курсам</a>
+    </div>
+</div>
+
+<div id="mainCarousel" class="carousel slide my-5" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="4" aria-label="Slide 5"></button>
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="5" aria-label="Slide 6"></button>
+    </div>
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="{% static 'course/content/carousel/1.jpg' %}" class="d-block w-100" alt="Управление работами">
+            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                <h5>Создание и управление лабораторными работами</h5>
+                <p>Преподаватели могут легко создавать подробные задания, устанавливать сроки выполнения и критерии оценки.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="{% static 'course/content/carousel/2.jpg' %}" class="d-block w-100" alt="Отслеживание прогресса">
+            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                <h5>Отслеживание прогресса в реальном времени</h5>
+                <p>Студенты и преподаватели могут видеть статус выполнения каждой лабораторной работы.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="{% static 'course/content/carousel/3.jpg' %}" class="d-block w-100" alt="Удобная сдача">
+            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                <h5>Удобная сдача и проверка работ</h5>
+                <p>Платформа позволяет студентам загружать выполненные работы в различных форматах.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="{% static 'course/content/carousel/4.jpg' %}" class="d-block w-100" alt="Автоматизация">
+            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                <h5>Автоматизированная система оценивания</h5>
+                <p>Юнитрек может автоматизировать часть процесса оценивания, освобождая время преподавателей.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="{% static 'course/content/carousel/5.jpg' %}" class="d-block w-100" alt="Интеграция">
+            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                <h5>Интеграция с другими системами</h5>
+                <p>Юнитрек легко интегрируется с другими популярными платформами, такими как Moodle и Canvas.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="{% static 'course/content/carousel/6.jpg' %}" class="d-block w-100" alt="Аналитика">
+            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                <h5>Аналитика и отчетность</h5>
+                <p>Юнитрек предоставляет подробную аналитику о прогрессе студентов и эффективности учебного процесса.</p>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Предыдущий</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Следующий</span>
+    </button>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8 mx-auto text-center">
+            <p class="lead">Юнитрек – эффективное решение для организации лабораторных работ, повышения успеваемости студентов и оптимизации работы преподавателей.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

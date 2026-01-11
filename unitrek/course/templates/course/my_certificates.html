@@ -1,0 +1,35 @@
+{% extends 'course/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>{{ title }}</h2>
+    <hr>
+    {% if certificates %}
+        <div class="row">
+            {% for certificate in certificates %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card">
+                        {% if certificate.course.certificate_image %}
+                            <img src="{{ certificate.course.certificate_image.url }}" class="card-img-top" alt="Сертификат">
+                        {% else %}
+                            <div class="card-body text-center">
+                                <p class="card-text">Нет изображения для сертификата</p>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ certificate.course.title }}</h5>
+                            <p class="card-text">Получен: {{ certificate.date_earned|date:"d.m.Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>У вас пока нет полученных сертификатов.</p>
+    {% endif %}
+    <a href="{% url 'profile' %}" class="btn btn-secondary mt-3">Назад к профилю</a>
+</div>
+{% endblock %}

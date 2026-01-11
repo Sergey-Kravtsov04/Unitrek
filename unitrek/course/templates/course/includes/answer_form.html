@@ -1,0 +1,33 @@
+<div class="answer-form card mb-2" {% if form.prefix %}id="{{ form.prefix }}"{% endif %}>
+    <div class="card-body">
+        {{ form.id }}
+        <div class="row">
+            <div class="col-md-8">
+                <div class="mb-2">
+                    {{ form.text.label_tag }}
+                    {{ form.text }}
+                </div>
+            </div>
+            <div class="col-md-2 d-flex align-items-center">
+                <div class="form-check">
+                    {{ form.is_correct }}
+                    <label class="form-check-label" for="{{ form.is_correct.id_for_label }}">
+                        Правильный
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-2 d-flex align-items-center">
+                {% if form.instance.pk or 'question-__prefix__-answer' in form.prefix %}
+                    <div class="form-check">
+                        {{ form.DELETE }}
+                        <label class="form-check-label" for="{{ form.DELETE.id_for_label }}">
+                            Удалить
+                        </label>
+                    </div>
+                {% else %}
+                    <button type="button" class="btn btn-sm btn-danger remove-answer">Удалить</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

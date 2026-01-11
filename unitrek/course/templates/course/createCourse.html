@@ -1,0 +1,31 @@
+{% extends 'course/base.html' %}
+{% load static %}
+
+{% block title %}{% if courseform.instance.pk %}Редактирование курса{% else %}Создание курса{% endif %}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 class="text-center mb-4">{% if courseform.instance.pk %}Редактирование курса{% else %}Создание нового курса{% endif %}</h2>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ courseform.as_p }}
+        <div class="d-grid mt-3">
+            <button type="submit" class="btn btn-success">{% if courseform.instance.pk %}Сохранить изменения{% else %}Добавить курс{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById("id_title").classList.add("form-control");
+        document.getElementById("id_description").classList.add("form-control");
+        document.getElementById("id_content").classList.add("form-control");
+        document.getElementById("id_difficult_level").classList.add("form-select");
+        document.getElementById("id_image").classList.add("form-control");
+        document.getElementById("id_cost").classList.add("form-control");
+        document.getElementById("id_certificate_image").classList.add("form-control");
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends "course/base.html" %}
+{% load static %}
+
+{% block title %}Корзина{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Ваша корзина</h1>
+
+{% if cart_items %}
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="select-all">
+        <label class="form-check-label" for="select-all">Выбрать все</label>
+    </div>
+
+    <ul class="list-group mb-4">
+        {% for item in cart_items %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <input class="form-check-input me-2 course-checkbox" type="checkbox" value="{{ item.course.id }}" data-price="{{ item.course.cost }}">
+                    <a href="{% url 'course' id=item.course.id %}">{{ item.course.title }}</a>
+                </div>
+                <span class="badge bg-primary rounded-pill">{{ item.course.cost }} руб.</span>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <div class="d-flex justify-content-end align-items-center">
+        <h3 class="me-3">Итого: <span id="total-cost">0</span> руб.</h3>
+        <button id="pay-button" class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#paymentModal" disabled>Оплатить</button>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="paymentModalLabel">Подтверждение оплаты</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h6>Выбранные курсы:</h6>
+                    <ul id="selected-courses-list" class="list-unstyled">
+                        <!-- Selected courses will be injected here by JS -->
+                    </ul>
+                    <hr>
+                    <h6>Способы оплаты:</h6>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="creditCard" checked>
+                        <label class="form-check-label" for="creditCard">Банковская карта</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="sbp">
+                        <label class="form-check-label" for="sbp">СБП</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="yoomoney">
+                        <label class="form-check-label" for="yoomoney">ЮMoney</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" id="confirm-payment-button" class="btn btn-primary">Оплатить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <div class="alert alert-info" role="alert">
+        Ваша корзина пуста. <a href="{% url 'courses' %}" class="alert-link">Перейти к выбору курсов</a>.
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const selectAllCheckbox = document.getElementById('select-all');
+    const courseCheckboxes = document.querySelectorAll('.course-checkbox');
+    const totalCostElement = document.getElementById('total-cost');
+    const payButton = document.getElementById('pay-button');
+    const selectedCoursesList = document.getElementById('selected-courses-list');
+    const confirmPaymentButton = document.getElementById('confirm-payment-button');
+
+    function updateTotal() {
+        let total = 0;
+        let selectedCourses = [];
+        courseCheckboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                total += parseFloat(checkbox.dataset.price);
+                const courseTitle = checkbox.parentElement.querySelector('a').textContent;
+                selectedCourses.push({id: checkbox.value, title: courseTitle});
+            }
+        });
+        totalCostElement.textContent = total;
+        payButton.disabled = total === 0;
+        
+        // Update modal list
+        selectedCoursesList.innerHTML = '';
+        selectedCourses.forEach(course => {
+            const li = document.createElement('li');
+            li.textContent = course.title;
+            selectedCoursesList.appendChild(li);
+        });
+    }
+
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function () {
+            courseCheckboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+            });
+            updateTotal();
+        });
+    }
+
+    courseCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function () {
+            if (!this.checked) {
+                selectAllCheckbox.checked = false;
+            } else {
+                // Check if all are checked
+                const allChecked = Array.from(courseCheckboxes).every(cb => cb.checked);
+                if (allChecked) {
+                    selectAllCheckbox.checked = true;
+                }
+            }
+            updateTotal();
+        });
+    });
+
+    if(confirmPaymentButton) {
+        confirmPaymentButton.addEventListener('click', function () {
+            const selectedCourseIds = Array.from(courseCheckboxes)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.value);
+
+            fetch('{% url "process_payment" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ course_ids: selectedCourseIds })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Redirect to courses page or show a success message
+                    window.location.href = '{% url "courses" %}';
+                } else {
+                    // Handle error
+                    alert('Произошла ошибка при оплате.');
+                }
+            });
+        });
+    }
+
+    updateTotal(); // Initial calculation
+});
+</script>
+{% endblock %}

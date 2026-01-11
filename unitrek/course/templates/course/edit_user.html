@@ -1,0 +1,148 @@
+{% extends "course/base.html" %}
+{% load static %}
+
+{% block title %}Редактировать пользователя{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <!-- Left Column for User Info and Role Editing -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h1 class="mb-0">Пользователь: {{ user_to_edit.username }}</h1>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="update_roles" value="true"> {# Hidden input to differentiate form submission #}
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Имя пользователя:</label>
+                            <input type="text" class="form-control" id="username" value="{{ user_to_edit.username }}" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email:</label>
+                            <input type="email" class="form-control" id="email" value="{{ user_to_edit.email }}" disabled>
+                        </div>
+
+                        <h4 class="mt-4">Роли</h4>
+
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="is_author" name="is_author" {% if profile_to_edit.is_author %}checked{% endif %}>
+                            <label class="form-check-label" for="is_author">Автор</label>
+                        </div>
+
+                        {% if request.user.is_superuser %}
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="is_staff" name="is_staff" {% if user_to_edit.is_staff %}checked{% endif %} {% if user_to_edit == request.user %}disabled{% endif %}>
+                                <label class="form-check-label" for="is_staff">Персонал (Менеджер)</label>
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="is_superuser" name="is_superuser" {% if user_to_edit.is_superuser %}checked{% endif %} {% if user_to_edit == request.user %}disabled{% endif %}>
+                                <label class="form-check-label" for="is_superuser">Суперпользователь (Администратор)</label>
+                            </div>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn-primary">Сохранить изменения ролей</button>
+                    </form>
+                </div>
+            </div>
+            <a href="{% url 'cabinet' %}" class="btn btn-secondary mt-3">Назад в кабинет</a>
+        </div>
+
+        <!-- Right Column for User Courses -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Курсы пользователя ({{ user_to_edit.username }})</h4>
+                </div>
+                <div class="card-body">
+                    <form method="get" action="{% url 'edit_user' user_to_edit.id %}" class="mb-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Поиск курса по названию..." name="course_q" value="{{ course_query|default_if_none:'' }}">
+                            <button class="btn btn-primary" type="submit">Искать</button>
+                        </div>
+                    </form>
+
+                    {% if courses_page_obj %}
+                        <ul class="list-group mb-3">
+                            {% for course_item in courses_page_obj %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="mb-1">{{ course_item.item.course.title }}</h5>
+                                        <p class="mb-1">Статус: <span class="badge bg-secondary">{{ course_item.status }}</span></p>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        {% if course_item.type == 'users_courses' %}
+                                            <form action="{% url 'edit_user' user_to_edit.id %}" method="post" class="me-2">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="update_course_status" value="true">
+                                                <input type="hidden" name="user_course_id" value="{{ course_item.item.id }}">
+                                                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                                                    {% for value, label in STATUS_CHOICES %}
+                                                        <option value="{{ value }}" {% if course_item.status == value %}selected{% endif %}>{{ label }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </form>
+                                        {% endif %}
+                                        <form action="{% url 'edit_user' user_to_edit.id %}" method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="remove_course" value="true">
+                                            <input type="hidden" name="course_type" value="{{ course_item.type }}">
+                                            <input type="hidden" name="instance_id" value="{{ course_item.item.id }}">
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Вы уверены, что хотите удалить этот курс у пользователя?')">Удалить</button>
+                                        </form>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        {# Pagination #}
+                        {% if courses_page_obj.has_other_pages %}
+                            <nav aria-label="Course pagination">
+                                <ul class="pagination justify-content-center">
+                                    {% if courses_page_obj.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ courses_page_obj.previous_page_number }}{% if course_query %}&course_q={{ course_query }}{% endif %}" aria-label="Previous">
+                                                <span aria-hidden="true">&laquo;</span>
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">&laquo;</span>
+                                        </li>
+                                    {% endif %}
+
+                                    {% for i in courses_page_obj.paginator.page_range %}
+                                        {% if courses_page_obj.number == i %}
+                                            <li class="page-item active" aria-current="page">
+                                                <span class="page-link">{{ i }}</span>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item"><a class="page-link" href="?page={{ i }}{% if course_query %}&course_q={{ course_query }}{% endif %}">{{ i }}</a></li>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% if courses_page_obj.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ courses_page_obj.next_page_number }}{% if course_query %}&course_q={{ course_query }}{% endif %}" aria-label="Next">
+                                                <span aria-hidden="true">&raquo;</span>
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">&raquo;</span>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-info">У пользователя нет курсов.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
